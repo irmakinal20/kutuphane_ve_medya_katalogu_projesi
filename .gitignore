@@ -1,0 +1,11 @@
+# C# derleme klasörleri
+bin/
+obj/
+
+# Visual Studio dosyaları
+.vs/
+*.user
+*.suo
+
+# Sistem dosyaları
+.DS_Store
