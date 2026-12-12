@@ -10,8 +10,8 @@ namespace KutuphaneVeMedya.Modeller
         private static int _sayac = 1;
 
         private int _id;
-        private string _adSoyad;
-        private string _telefon;
+        private string _adSoyad = string.Empty;
+        private string _telefon = string.Empty;
         private List<Materyal> _elindekiMateryaller;
 
         public int Id => _id;
