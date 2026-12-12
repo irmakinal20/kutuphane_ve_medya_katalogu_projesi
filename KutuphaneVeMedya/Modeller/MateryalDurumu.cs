@@ -1,8 +1,9 @@
+
 namespace KutuphaneVeMedya
 {
     public enum MateryalDurumu
     {
-        Mevcut,
-        Oduncte
+        Rafta,
+        OduncVerildi
     }
 }

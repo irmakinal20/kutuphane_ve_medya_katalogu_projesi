@@ -1,20 +1,36 @@
+
 namespace KutuphaneVeMedya
 {
     public class Dergi : Materyal
     {
-        public int Sayi { get; set; }
-        public string YayinAraligi { get; set; }
+        private int sayiNo;
 
-        public Dergi(string baslik, int yayinYili, int sayi, string yayinAraligi)
+        public int SayiNo
+        {
+            get { return sayiNo; }
+            set
+            {
+                if (value <= 0)
+                    throw new ArgumentException("Sayı numarası pozitif olmalıdır.");
+
+                sayiNo = value;
+            }
+        }
+
+        public Dergi(string baslik, int yayinYili, int sayiNo)
             : base(baslik, yayinYili)
         {
-            Sayi = sayi;
-            YayinAraligi = yayinAraligi;
+            SayiNo = sayiNo;
         }
 
         public override int OduncSuresiGun()
         {
             return 7;
+        }
+
+        public override string ToString()
+        {
+            return base.ToString() + $" | Sayı No: {SayiNo}";
         }
     }
 }
