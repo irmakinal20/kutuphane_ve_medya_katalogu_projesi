@@ -1,20 +1,20 @@
 namespace KutuphaneVeMedya
 {
-    public class Kitap
+    public class Kitap : Materyal
     {
-        public string KitapAdi { get; set; }
         public string Yazar { get; set; }
         public string ISBN { get; set; }
-        public int YayinYili { get; set; }
-        public bool OduncteMi { get; set; }
 
-        public Kitap(string kitapAdi, string yazar, string isbn, int yayinYili)
+        public Kitap(string baslik, int yayinYili, string yazar, string isbn)
+            : base(baslik, yayinYili)
         {
-            KitapAdi = kitapAdi;
             Yazar = yazar;
             ISBN = isbn;
-            YayinYili = yayinYili;
-            OduncteMi = false;
+        }
+
+        public override int OduncSuresiGun()
+        {
+            return 15;
         }
     }
 }
