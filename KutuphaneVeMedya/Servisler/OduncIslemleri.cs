@@ -18,6 +18,12 @@ namespace KutuphaneVeMedya.Servisler
             if (materyal.Durum == MateryalDurumu.OduncVerildi)
                 throw new GecersizIslemException($"'{materyal.Baslik}' zaten ödünç verilmiş.");
 
+            if (uye.ElindekiMateryaller.Count >= 3)
+            throw new GecersizIslemException(
+                "Bir üye en fazla 3 materyal ödünç alabilir.");
+            
+
+
             materyal.Durum = MateryalDurumu.OduncVerildi;
             materyal.OduncAlan = uye;
             materyal.OduncTarihi = DateTime.Now;
