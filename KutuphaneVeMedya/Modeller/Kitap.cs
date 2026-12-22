@@ -1,4 +1,6 @@
 
+using KutuphaneVeMedya.Hatalar;
+
 namespace KutuphaneVeMedya
 {
     public class Kitap : Materyal
@@ -8,23 +10,23 @@ namespace KutuphaneVeMedya
 
         public string Yazar
         {
-            get { return yazar; }
+            get => yazar;
             set
             {
                 if (string.IsNullOrWhiteSpace(value))
-                    throw new ArgumentException("Yazar boş olamaz.");
+                    throw new GecersizIslemException("Yazar adı boş olamaz.");
 
-                yazar = value;
+                yazar = value.Trim();
             }
         }
 
         public int SayfaSayisi
         {
-            get { return sayfaSayisi; }
+            get => sayfaSayisi;
             set
             {
                 if (value <= 0)
-                    throw new ArgumentException("Sayfa sayısı pozitif olmalıdır.");
+                    throw new GecersizIslemException("Sayfa sayısı pozitif olmalıdır.");
 
                 sayfaSayisi = value;
             }
@@ -39,16 +41,13 @@ namespace KutuphaneVeMedya
 
         public override int OduncSuresiGun()
         {
-            if (SayfaSayisi > 500)
-                return 21;
-
-            return 15;
+            return SayfaSayisi > 500 ? 21 : 15;
         }
 
         public override string ToString()
         {
             return base.ToString() +
-                $" | Yazar: {Yazar} | Sayfa: {SayfaSayisi}";
+                   $" | Yazar: {Yazar} | Sayfa: {SayfaSayisi}";
         }
     }
 }

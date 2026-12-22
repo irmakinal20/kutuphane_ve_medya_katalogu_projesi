@@ -1,4 +1,6 @@
 
+using KutuphaneVeMedya.Hatalar;
+
 namespace KutuphaneVeMedya
 {
     public class Dergi : Materyal
@@ -7,11 +9,11 @@ namespace KutuphaneVeMedya
 
         public int SayiNo
         {
-            get { return sayiNo; }
+            get => sayiNo;
             set
             {
                 if (value <= 0)
-                    throw new ArgumentException("Sayı numarası pozitif olmalıdır.");
+                    throw new GecersizIslemException("Dergi sayı numarası pozitif olmalıdır.");
 
                 sayiNo = value;
             }

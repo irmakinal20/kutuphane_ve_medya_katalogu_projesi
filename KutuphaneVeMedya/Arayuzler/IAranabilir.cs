@@ -1,3 +1,4 @@
+
 namespace KutuphaneVeMedya.Arayuzler
 {
     public interface IAranabilir

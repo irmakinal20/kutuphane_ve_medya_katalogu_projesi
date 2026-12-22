@@ -1,43 +1,41 @@
 using System;
 using KutuphaneVeMedya.Arayuzler;
+using KutuphaneVeMedya.Hatalar;
 
 namespace KutuphaneVeMedya
 {
     public abstract class Materyal : IAranabilir
     {
-        private static int sayac = 0;
+        private static int sayac = 1;
 
         private int id;
         private string baslik = string.Empty;
         private int yayinYili;
         private MateryalDurumu durum;
-        private Uye? oduncAlan = null;
+        private Uye? oduncAlan;
         private DateTime? oduncTarihi;
 
-        public int Id
-        {
-            get { return id; }
-        }
+        public int Id => id;
 
         public string Baslik
         {
-            get { return baslik; }
+            get => baslik;
             set
             {
                 if (string.IsNullOrWhiteSpace(value))
-                    throw new ArgumentException("Başlık boş olamaz.");
+                    throw new GecersizIslemException("Materyal başlığı boş olamaz.");
 
-                baslik = value;
+                baslik = value.Trim();
             }
         }
 
         public int YayinYili
         {
-            get { return yayinYili; }
+            get => yayinYili;
             set
             {
-                if (value > DateTime.Now.Year)
-                    throw new ArgumentException("Yayın yılı gelecekte olamaz.");
+                if (value <= 0 || value > DateTime.Now.Year)
+                    throw new GecersizIslemException("Geçersiz yayın yılı.");
 
                 yayinYili = value;
             }
@@ -45,41 +43,33 @@ namespace KutuphaneVeMedya
 
         public MateryalDurumu Durum
         {
-            get { return durum; }
-            set { durum = value; }
+            get => durum;
+            set => durum = value;
         }
 
         public Uye? OduncAlan
         {
-            get { return oduncAlan; }
-            set { oduncAlan = value; }
+            get => oduncAlan;
+            set => oduncAlan = value;
         }
 
         public DateTime? OduncTarihi
         {
-            get { return oduncTarihi; }
-            set { oduncTarihi = value; }
+            get => oduncTarihi;
+            set => oduncTarihi = value;
         }
 
-        public DateTime? IadeTarihi
-        {
-            get
-            {
-                if (OduncTarihi == null)
-                    return null;
-
-                return OduncTarihi.Value.AddDays(OduncSuresiGun());
-            }
-        }
+        public DateTime? IadeTarihi =>
+            OduncTarihi?.AddDays(OduncSuresiGun());
 
         protected Materyal(string baslik, int yayinYili)
         {
-            id = ++sayac;
+            id = sayac++;
             Baslik = baslik;
             YayinYili = yayinYili;
-            Durum = MateryalDurumu.Rafta;
-            OduncAlan = null;
-            OduncTarihi = null;
+            durum = MateryalDurumu.Rafta;
+            oduncAlan = null;
+            oduncTarihi = null;
         }
 
         public abstract int OduncSuresiGun();
@@ -88,21 +78,25 @@ namespace KutuphaneVeMedya
         {
             return Durum == MateryalDurumu.OduncVerildi
                 && IadeTarihi.HasValue
-                && DateTime.Now > IadeTarihi.Value;
+                && DateTime.Now.Date > IadeTarihi.Value.Date;
         }
 
         public decimal GecikmeCezasi()
         {
             if (!GeciktiMi() || !IadeTarihi.HasValue)
-        return 0;
+                return 0;
 
-        int gecikenGun = (DateTime.Now.Date - IadeTarihi.Value.Date).Days;
+            int gecikenGun =
+                (DateTime.Now.Date - IadeTarihi.Value.Date).Days;
 
-        return gecikenGun * 5m;
+            return gecikenGun * 5m;
         }
 
         public bool Eslesir(string metin)
         {
+            if (string.IsNullOrWhiteSpace(metin))
+                return false;
+
             return Baslik.Contains(
                 metin,
                 StringComparison.OrdinalIgnoreCase
@@ -111,7 +105,8 @@ namespace KutuphaneVeMedya
 
         public override string ToString()
         {
-            return $"ID: {Id} | Başlık: {Baslik} | Yayın Yılı: {YayinYili} | Durum: {Durum}";
+            return $"ID: {Id} | Başlık: {Baslik} | " +
+                   $"Yayın Yılı: {YayinYili} | Durum: {Durum}";
         }
     }
 }

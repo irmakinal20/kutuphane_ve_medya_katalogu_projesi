@@ -11,15 +11,11 @@ namespace KutuphaneVeMedya
         private List<Materyal> materyaller;
         private List<Uye> uyeler;
 
-        public IReadOnlyList<Materyal> Materyaller
-        {
-            get { return materyaller.AsReadOnly(); }
-        }
+        public IReadOnlyList<Materyal> Materyaller =>
+            materyaller.AsReadOnly();
 
-        public IReadOnlyList<Uye> Uyeler
-        {
-            get { return uyeler.AsReadOnly(); }
-        }
+        public IReadOnlyList<Uye> Uyeler =>
+            uyeler.AsReadOnly();
 
         public Kutuphane()
         {
@@ -27,7 +23,6 @@ namespace KutuphaneVeMedya
             uyeler = new List<Uye>();
         }
 
-        // ÜYE EKLEME
         public void UyeEkle(Uye uye)
         {
             if (uye == null)
@@ -39,7 +34,6 @@ namespace KutuphaneVeMedya
             uyeler.Add(uye);
         }
 
-        // MATERYAL EKLEME
         public void MateryalEkle(Materyal materyal)
         {
             if (materyal == null)
@@ -51,50 +45,32 @@ namespace KutuphaneVeMedya
             materyaller.Add(materyal);
         }
 
-        // MATERYAL ARA
-        public List<Materyal> MateryalAra(string metin)
-        {
-            if (string.IsNullOrWhiteSpace(metin))
-                return new List<Materyal>();
-
-            return materyaller
-                .Where(m => m.Eslesir(metin))
-                .ToList();
-        }
-
-        // ÜYE ARA
-        public List<Uye> UyeAra(string metin)
-        {
-            if (string.IsNullOrWhiteSpace(metin))
-                return new List<Uye>();
-
-            return uyeler
-                .Where(u => u.Eslesir(metin))
-                .ToList();
-        }
-
-        // GENEL ARAMA
         public List<object> Ara(string metin)
         {
+            if (string.IsNullOrWhiteSpace(metin))
+                return new List<object>();
+
             List<object> sonuclar = new List<object>();
 
-            if (string.IsNullOrWhiteSpace(metin))
-                return sonuclar;
+            sonuclar.AddRange(
+                materyaller.Where(m => m.Eslesir(metin)));
 
-            sonuclar.AddRange(MateryalAra(metin));
-            sonuclar.AddRange(UyeAra(metin));
+            sonuclar.AddRange(
+                uyeler.Where(u => u.Eslesir(metin)));
 
             return sonuclar;
         }
 
-        // ÖDÜNÇ VERME
-        public void OduncVer(int materyalId, int uyeId, DateTime? oduncTarihi = null)
+        public void OduncVer(
+            int materyalId,
+            int uyeId,
+            DateTime? oduncTarihi = null)
         {
-            Materyal materyal = materyaller
-                .FirstOrDefault(m => m.Id == materyalId);
+            Materyal? materyal =
+                materyaller.FirstOrDefault(m => m.Id == materyalId);
 
-            Uye uye = uyeler
-                .FirstOrDefault(u => u.Id == uyeId);
+            Uye? uye =
+                uyeler.FirstOrDefault(u => u.Id == uyeId);
 
             if (materyal == null)
                 throw new GecersizIslemException("Materyal bulunamadı.");
@@ -104,11 +80,11 @@ namespace KutuphaneVeMedya
 
             if (materyal.Durum != MateryalDurumu.Rafta)
                 throw new GecersizIslemException(
-                    "Materyal şu anda rafta değil.");
+                    "Materyal rafta olmadığı için ödünç verilemez.");
 
             if (uye.ElindekiMateryaller.Count >= 3)
                 throw new GecersizIslemException(
-                    "Bir üye en fazla 3 materyal ödünç alabilir.");
+                    "Bir üye en fazla 3 materyal alabilir.");
 
             if (uye.ElindekiMateryaller.Any(m => m.GeciktiMi()))
                 throw new GecersizIslemException(
@@ -117,23 +93,23 @@ namespace KutuphaneVeMedya
             materyal.Durum = MateryalDurumu.OduncVerildi;
             materyal.OduncAlan = uye;
             materyal.OduncTarihi = oduncTarihi ?? DateTime.Now;
+
             uye.MateryalEkle(materyal);
         }
 
-        // İADE ALMA
         public decimal IadeAl(int materyalId)
         {
-            Materyal materyal = materyaller
-                .FirstOrDefault(m => m.Id == materyalId);
+            Materyal? materyal =
+                materyaller.FirstOrDefault(m => m.Id == materyalId);
 
             if (materyal == null)
                 throw new GecersizIslemException("Materyal bulunamadı.");
 
             if (materyal.Durum != MateryalDurumu.OduncVerildi)
                 throw new GecersizIslemException(
-                    "Bu materyal zaten rafta.");
+                    "Ödünçte olmayan materyal iade alınamaz.");
 
-            Uye uye = materyal.OduncAlan;
+            Uye? uye = materyal.OduncAlan;
 
             if (uye == null)
                 throw new GecersizIslemException(
@@ -150,7 +126,6 @@ namespace KutuphaneVeMedya
             return ceza;
         }
 
-        // GECİKMİŞ MATERYALLERİ GETİR
         public List<Materyal> GecikmisleriGetir()
         {
             return materyaller
