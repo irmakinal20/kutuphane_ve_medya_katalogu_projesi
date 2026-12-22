@@ -10,7 +10,14 @@ namespace KutuphaneVeMedya
 
         static void Main(string[] args)
         {
-            OrnekVerileriEkle();
+            try
+            {
+                kutuphane.OrnekVerileriEkle();
+            }
+            catch (GecersizIslemException ex)
+            {
+                Console.WriteLine(ex.Message);
+            }
 
             bool devam = true;
 
@@ -68,13 +75,13 @@ namespace KutuphaneVeMedya
                             break;
 
                         default:
-                            Console.WriteLine("Geçersiz seçim yaptınız.");
+                            Console.WriteLine("Geçersiz seçim.");
                             break;
                     }
                 }
                 catch (GecersizIslemException ex)
                 {
-                    Console.WriteLine("İşlem gerçekleştirilemedi: " + ex.Message);
+                    Console.WriteLine("İşlem hatası: " + ex.Message);
                 }
                 catch (ArgumentException ex)
                 {
@@ -98,34 +105,6 @@ namespace KutuphaneVeMedya
             }
         }
 
-        static void OrnekVerileriEkle()
-        {
-            Uye uye1 = new Uye("Ahmet Yılmaz", "05551112233");
-            Uye uye2 = new Uye("Ayşe Demir", "05554445566");
-
-            kutuphane.UyeEkle(uye1);
-            kutuphane.UyeEkle(uye2);
-
-            Kitap kitap = new Kitap(
-                "Suç ve Ceza", 1866, "Dostoyevski", 687);
-
-            Dergi dergi = new Dergi(
-                "Bilim Çocuk", 2024, 15);
-
-            Dvd dvd = new Dvd(
-                "Doğa Belgeseli", 2023, 90);
-
-            kutuphane.MateryalEkle(kitap);
-            kutuphane.MateryalEkle(dergi);
-            kutuphane.MateryalEkle(dvd);
-
-            // Gecikme raporu için geçmiş tarihli örnek kayıt.
-            kutuphane.OduncVer(
-                kitap.Id,
-                uye1.Id,
-                DateTime.Now.AddDays(-50));
-        }
-
         static void UyeEkle()
         {
             Console.Write("Ad Soyad: ");
@@ -137,8 +116,7 @@ namespace KutuphaneVeMedya
             Uye uye = new Uye(ad, telefon);
             kutuphane.UyeEkle(uye);
 
-            Console.WriteLine(
-                $"Üye başarıyla eklendi. ID: {uye.Id}");
+            Console.WriteLine("Üye eklendi. ID: " + uye.Id);
         }
 
         static void MateryalEkle()
@@ -164,22 +142,19 @@ namespace KutuphaneVeMedya
 
                     int sayfa = SayiOku("Sayfa sayısı: ");
 
-                    materyal = new Kitap(
-                        baslik, yil, yazar, sayfa);
+                    materyal = new Kitap(baslik, yil, yazar, sayfa);
                     break;
 
                 case 2:
                     int sayiNo = SayiOku("Sayı numarası: ");
 
-                    materyal = new Dergi(
-                        baslik, yil, sayiNo);
+                    materyal = new Dergi(baslik, yil, sayiNo);
                     break;
 
                 case 3:
                     int sure = SayiOku("Süre (dakika): ");
 
-                    materyal = new Dvd(
-                        baslik, yil, sure);
+                    materyal = new Dvd(baslik, yil, sure);
                     break;
 
                 default:
@@ -189,24 +164,17 @@ namespace KutuphaneVeMedya
 
             kutuphane.MateryalEkle(materyal);
 
-            Console.WriteLine(
-                $"Materyal eklendi. ID: {materyal.Id}");
+            Console.WriteLine("Materyal eklendi. ID: " + materyal.Id);
         }
 
         static void TumunuListele()
         {
             Console.WriteLine("\n--- MATERYALLER ---");
 
-            if (kutuphane.Materyaller.Count == 0)
-                Console.WriteLine("Kayıtlı materyal bulunmuyor.");
-
             foreach (Materyal materyal in kutuphane.Materyaller)
                 Console.WriteLine(materyal);
 
             Console.WriteLine("\n--- ÜYELER ---");
-
-            if (kutuphane.Uyeler.Count == 0)
-                Console.WriteLine("Kayıtlı üye bulunmuyor.");
 
             foreach (Uye uye in kutuphane.Uyeler)
                 Console.WriteLine(uye);
@@ -221,7 +189,7 @@ namespace KutuphaneVeMedya
 
             if (sonuclar.Count == 0)
             {
-                Console.WriteLine("Eşleşen kayıt bulunamadı.");
+                Console.WriteLine("Sonuç bulunamadı.");
                 return;
             }
 
@@ -236,18 +204,17 @@ namespace KutuphaneVeMedya
 
             kutuphane.OduncVer(materyalId, uyeId);
 
-            Console.WriteLine("Materyal başarıyla ödünç verildi.");
+            Console.WriteLine("Materyal ödünç verildi.");
         }
 
         static void IadeAl()
         {
-            int materyalId =
-                SayiOku("İade edilecek materyalin ID'si: ");
+            int materyalId = SayiOku("İade edilecek materyal ID: ");
 
             decimal ceza = kutuphane.IadeAl(materyalId);
 
-            Console.WriteLine("Materyal başarıyla iade alındı.");
-            Console.WriteLine($"Gecikme cezası: {ceza} TL");
+            Console.WriteLine("Materyal iade alındı.");
+            Console.WriteLine("Gecikme cezası: " + ceza + " TL");
         }
 
         static void GecikmeRaporu()
@@ -264,21 +231,12 @@ namespace KutuphaneVeMedya
 
             foreach (Materyal materyal in gecikenler)
             {
-                int gecikenGun =
-                    (DateTime.Now.Date -
-                     materyal.IadeTarihi!.Value.Date).Days;
-
                 Console.WriteLine("----------------------------");
-                Console.WriteLine(
-                    "Tür: " + materyal.GetType().Name);
-                Console.WriteLine(
-                    "Başlık: " + materyal.Baslik);
-                Console.WriteLine(
-                    "Üye: " + materyal.OduncAlan?.AdSoyad);
-                Console.WriteLine(
-                    "Geciken gün: " + gecikenGun);
-                Console.WriteLine(
-                    "Ceza: " + materyal.GecikmeCezasi() + " TL");
+                Console.WriteLine("Tür: " + materyal.GetType().Name);
+                Console.WriteLine("Başlık: " + materyal.Baslik);
+                Console.WriteLine("Üye: " + materyal.OduncAlan?.AdSoyad);
+                Console.WriteLine("Geciken gün: " + materyal.GecikenGunSayisi());
+                Console.WriteLine("Ceza: " + materyal.GecikmeCezasi() + " TL");
             }
         }
     }

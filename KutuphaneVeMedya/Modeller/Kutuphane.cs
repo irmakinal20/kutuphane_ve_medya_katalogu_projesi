@@ -23,6 +23,7 @@ namespace KutuphaneVeMedya
             uyeler = new List<Uye>();
         }
 
+        // ÜYE EKLEME
         public void UyeEkle(Uye uye)
         {
             if (uye == null)
@@ -34,6 +35,7 @@ namespace KutuphaneVeMedya
             uyeler.Add(uye);
         }
 
+        // MATERYAL EKLEME
         public void MateryalEkle(Materyal materyal)
         {
             if (materyal == null)
@@ -45,6 +47,7 @@ namespace KutuphaneVeMedya
             materyaller.Add(materyal);
         }
 
+        // GENEL ARAMA
         public List<object> Ara(string metin)
         {
             if (string.IsNullOrWhiteSpace(metin))
@@ -61,6 +64,7 @@ namespace KutuphaneVeMedya
             return sonuclar;
         }
 
+        // ÖDÜNÇ VERME
         public void OduncVer(
             int materyalId,
             int uyeId,
@@ -97,6 +101,7 @@ namespace KutuphaneVeMedya
             uye.MateryalEkle(materyal);
         }
 
+        // İADE ALMA
         public decimal IadeAl(int materyalId)
         {
             Materyal? materyal =
@@ -126,11 +131,41 @@ namespace KutuphaneVeMedya
             return ceza;
         }
 
+        // GECİKMİŞ MATERYALLERİ GETİR
         public List<Materyal> GecikmisleriGetir()
         {
             return materyaller
                 .Where(m => m.GeciktiMi())
                 .ToList();
+        }
+
+        // ÖRNEK VERİLERİ EKLE
+        public void OrnekVerileriEkle()
+        {
+            Uye uye1 = new Uye("Ahmet Yılmaz", "05551112233");
+            Uye uye2 = new Uye("Ayşe Demir", "05554445566");
+
+            UyeEkle(uye1);
+            UyeEkle(uye2);
+
+            Kitap kitap = new Kitap(
+                "Suç ve Ceza", 1866, "Dostoyevski", 687);
+
+            Dergi dergi = new Dergi(
+                "Bilim Çocuk", 2024, 15);
+
+            Dvd dvd = new Dvd(
+                "Doğa Belgeseli", 2023, 90);
+
+            MateryalEkle(kitap);
+            MateryalEkle(dergi);
+            MateryalEkle(dvd);
+
+            // Gecikme raporu için geçmiş tarihli ödünç.
+            OduncVer(
+                kitap.Id,
+                uye1.Id,
+                DateTime.Now.AddDays(-50));
         }
     }
 }

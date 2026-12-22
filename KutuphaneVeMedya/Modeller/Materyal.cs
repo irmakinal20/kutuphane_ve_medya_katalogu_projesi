@@ -1,3 +1,4 @@
+
 using System;
 using KutuphaneVeMedya.Arayuzler;
 using KutuphaneVeMedya.Hatalar;
@@ -23,7 +24,8 @@ namespace KutuphaneVeMedya
             set
             {
                 if (string.IsNullOrWhiteSpace(value))
-                    throw new GecersizIslemException("Materyal başlığı boş olamaz.");
+                    throw new GecersizIslemException(
+                        "Materyal başlığı boş olamaz.");
 
                 baslik = value.Trim();
             }
@@ -35,7 +37,8 @@ namespace KutuphaneVeMedya
             set
             {
                 if (value <= 0 || value > DateTime.Now.Year)
-                    throw new GecersizIslemException("Geçersiz yayın yılı.");
+                    throw new GecersizIslemException(
+                        "Geçersiz yayın yılı.");
 
                 yayinYili = value;
             }
@@ -72,8 +75,10 @@ namespace KutuphaneVeMedya
             oduncTarihi = null;
         }
 
+        // Soyut metot
         public abstract int OduncSuresiGun();
 
+        // GECİKME KONTROLÜ
         public bool GeciktiMi()
         {
             return Durum == MateryalDurumu.OduncVerildi
@@ -81,6 +86,7 @@ namespace KutuphaneVeMedya
                 && DateTime.Now.Date > IadeTarihi.Value.Date;
         }
 
+        // GECİKME CEZASI
         public decimal GecikmeCezasi()
         {
             if (!GeciktiMi() || !IadeTarihi.HasValue)
@@ -92,6 +98,18 @@ namespace KutuphaneVeMedya
             return gecikenGun * 5m;
         }
 
+        // GECİKEN GÜN SAYISI
+        public int GecikenGunSayisi()
+        {
+            if (!GeciktiMi() || !IadeTarihi.HasValue)
+                return 0;
+
+            return (
+                DateTime.Now.Date - IadeTarihi.Value.Date
+            ).Days;
+        }
+
+        // ARAMA
         public bool Eslesir(string metin)
         {
             if (string.IsNullOrWhiteSpace(metin))
@@ -99,10 +117,10 @@ namespace KutuphaneVeMedya
 
             return Baslik.Contains(
                 metin,
-                StringComparison.OrdinalIgnoreCase
-            );
+                StringComparison.OrdinalIgnoreCase);
         }
 
+        // NESNEYİ YAZDIRMA
         public override string ToString()
         {
             return $"ID: {Id} | Başlık: {Baslik} | " +
